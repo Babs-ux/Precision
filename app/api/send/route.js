@@ -1,11 +1,12 @@
 import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+
 
 export async function POST(req) {
   try {
     const { name, email, message } = await req.json();
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const data = await resend.emails.send({
       from: 'Precision Site <onboarding@resend.dev>', // Update this later with your domain
