@@ -7,8 +7,9 @@ import Features from '@/components/Features';
 import Projects from '@/components/Projects';
 import Reviews from '@/components/Reviews';
 import Contact from '@/components/Contact';
+import PrecisionDifference from '@/components/PD';
 import CTA from '@/components/CTA';
-import ScheduleForm from '@/components/ScheduleForm';
+import FAQ from '@/components/FAQ';
 import Footer from '@/components/Footer';
 
 export default function Home() {
@@ -17,11 +18,12 @@ export default function Home() {
         <Hero id="home"/>
         <AboutUs id="about"/>
         <Features id="services"/>
+        <PrecisionDifference />
         <Projects id="projects"/>
         <Reviews id="reviews" />
         <Contact id="contact"/>
-        <CTA />
-        <ScheduleForm id="schedule"/>
+        <FAQ id="faq"/>
+        <CTA id="cta"/>
         <Footer />
       </main>
   );

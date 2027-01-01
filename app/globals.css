@@ -76,6 +76,15 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --site-letter-spacing: 0px;
+}
+
+html, body {
+  letter-spacing: var(--site-letter-spacing);
+}
+
+button, input, textarea, select, a, p, h1, h2, h3, h4, h5, h6, span, div {
+  letter-spacing: inherit;
 }
 
 .dark {
@@ -120,3 +129,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes blink {
+  0% { opacity: 0.2; }
+  20% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+
+.animate-dot {
+  animation: blink 1.4s infinite both;
+}
+
+.delay-200 { animation-delay: 0.2s; }
+.delay-400 { animation-delay: 0.4s; }

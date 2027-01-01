@@ -1,178 +1,113 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Roboto } from 'next/font/google';
 import Image from 'next/image';
 import Link from 'next/link';
-
+import ContactModal from '@/components/ui/ContactModal';
 
 const roboto = Roboto({
   subsets: ['latin'],
   weight: ['400', '500', '700'],
 });
 
-// tiny classNames helper so you don't need an external package
-function classNames(...vals) {
-  return vals.filter(Boolean).join(' ');
-}
-
 const Hero = ({ isAdminPage = false }) => {
-  const images = ['/hero1.png', '/heroii.jpg', '/heroIII.jpg'];
+  const staticHeroImage = '/bgg.png';
+  const [isContactOpen, setIsContactOpen] = useState(false);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [prevIndex, setPrevIndex] = useState(null);
-  const [isFading, setIsFading] = useState(false);
-  const pausedRef = useRef(false);
-  const fadeDuration = 900; // ms
-  const intervalMs = 1500; // ms
-  const intervalRef = useRef(null);
+  // Floating Card Component
+  const FloatingCard = () => (
+    <div className="flex w-64 md:w-72 overflow-hidden rounded-[2rem] bg-[#EDE1D1] shadow-xl">
+      {/* Left Image Section */}
+      <div className="relative w-24 md:w-28 min-h-[110px]">
+        <Image 
+          src="/thumb1.png" 
+          alt="thumb" 
+          fill 
+          className="object-cover" 
+        />
+      </div>
 
-  // start / restart autoplay interval (uses functional state updates)
-  useEffect(() => {
-    function startInterval() {
-      clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setCurrentIndex((cur) => {
-          setPrevIndex(cur);
-          const next = (cur + 1) % images.length;
-          setIsFading(true);
-          // turn off fading after fadeDuration
-          setTimeout(() => setIsFading(false), fadeDuration);
-          return next;
-        });
-      }, intervalMs);
-    }
+      {/* Right Content Section */}
+      <div className="flex flex-1 flex-col justify-center p-3 pl-4 relative">
+        {/* Overlapping Avatars + Plus Button */}
+        <div className="flex items-center mb-1">
+          <div className="flex -space-x-2">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="relative h-7 w-7 overflow-hidden rounded-full border-2 border-[#EDE1D1]">
+                <Image src={`/avatar-${i}.jpg`} alt="User" fill className="object-cover" />
+              </div>
+            ))}
+          </div>
+          {/* Large Plus Button overlaps slightly */}
+          <div className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#BA312B] text-white shadow-md border-2 border-[#EDE1D1] z-10">
+            <span className="text-xl font-bold">+</span>
+          </div>
+        </div>
 
-    startInterval();
-    return () => clearInterval(intervalRef.current);
-    // images.length is stable (shouldn't change runtime); keep effect simple
-  }, [images.length]);
-
-  // pause on hover helpers
-  const handleMouseEnter = () => {
-    pausedRef.current = true;
-    clearInterval(intervalRef.current);
-  };
-  const handleMouseLeave = () => {
-    pausedRef.current = false;
-    // restart interval
-    intervalRef.current = setInterval(() => {
-      setCurrentIndex((cur) => {
-        setPrevIndex(cur);
-        const next = (cur + 1) % images.length;
-        setIsFading(true);
-        setTimeout(() => setIsFading(false), fadeDuration);
-        return next;
-      });
-    }, intervalMs);
-  };
+        {/* Text Content */}
+        <div className="text-[#BA312B] leading-tight font-bold">
+          <p className="text-xs md:text-sm">5k+ Customers enjoy</p>
+          <p className="text-xs md:text-sm">our services</p>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <section
       id="hero"
       data-bg="dark"
       className="relative w-full h-screen overflow-hidden"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      aria-label="Hero slideshow"
+      aria-label="Hero section"
     >
-      {/* Previous Image (fading out) */}
-      {prevIndex !== null && (
-        <Image
-          key={`prev-${prevIndex}`}
-          src={images[prevIndex]}
-          alt="Previous slide"
-          fill
-          sizes="100vw"
-          className={classNames(
-            'absolute inset-0 object-cover transition-opacity duration-1000',
-            'object-[center_top] md:object-center',
-            isFading ? 'opacity-100' : 'opacity-0'
-          )}
-          priority={false}
-        />
-      )}
-
-      {/* Current Image (fading in) */}
       <Image
-        key={`current-${currentIndex}`}
-        src={images[currentIndex]}
-        alt="Current slide"
+        src={staticHeroImage}
+        alt="Custom car audio and fabrication background"
         fill
         sizes="100vw"
-        className={classNames(
-          'absolute inset-0 object-cover transition-opacity duration-1000',
-          'object-[center_top] md:object-center',
-          isFading ? 'opacity-0' : 'opacity-100'
-        )}
+        className="absolute inset-0 object-cover object-[center_top] md:object-center"
         priority
       />
 
-      {/* Dark overlay for stronger contrast */}
       <div className="absolute inset-0 bg-black/50 z-10" />
 
-      {/* ===== MOBILE LAYOUT (default) =====
-          Show this on small screens only; desktop keeps your original grid below.
-      */}
+      {/* ===== MOBILE LAYOUT ==== */}
       <div className="relative z-20 px-6 h-full flex flex-col items-center justify-center md:hidden">
         <div className="w-full max-w-[720px]">
           <h1 className="text-white font-extrabold text-center leading-tight tracking-tight mt-[-30px]">
-            <span className="block text-[42px] leading-[60px] mb-4 sm:text-[48px] sm:leading-[52px]">
-              Custom car
-            </span>
-            <span className="block text-[42px] leading-[60px] sm:text-[48px] mb-4 sm:leading-[52px]">
-              audio, security
-            </span>
-            <span className="block text-[40px] leading-[60px] mb-4 sm:text-[48px] sm:leading-[52px]">
-              and fabrication
-            </span>
-            <span className="block text-red-600 text-[36px] mb-4 sm:text-[40px] mt-3">
-              built with
-            </span>
-            <span className="block text-red-600 text-[36px] mb-4 sm:text-[40px]">
-              precision
-            </span>
+            <span className="block text-[42px] leading-[60px] mb-4 sm:text-[48px] sm:leading-[52px]">Custom car</span>
+            <span className="block text-[42px] leading-[60px] sm:text-[48px] mb-4 sm:leading-[52px]">audio, security</span>
+            <span className="block text-[40px] leading-[60px] mb-4 sm:text-[48px] sm:leading-[52px]">and fabrication</span>
+            <span className="block text-red-600 text-[36px] mb-4 sm:text-[40px] mt-3">built with</span>
+            <span className="block text-red-600 text-[36px] mb-4 sm:text-[40px]">precision</span>
           </h1>
 
           <div className="mt-6">
-            <Link
-              href="/#contact"
-              className="block mx-auto w-full max-w-[520px] mb-6 text-center rounded-full bg-red-600 text-white text-lg mt-14 font-semibold px-6 py-4 shadow hover:bg-red-700 transition"
+            <button
+              onClick={() => setIsContactOpen(true)}
+              className="w-full inline-flex items-center justify-center mx-auto max-w-[520px] py-4 px-2 mb-6 text-center rounded-full bg-red-600 text-white text-lg mt-7 font-semibold hover:bg-red-700 transition"
             >
               Contact Us
-            </Link>
+            </button>
           </div>
 
-          <p className={` ${roboto.className} mt-4 mb-4 text-white/90 text-md max-w-md line-clamp-2`}>
+          <p className={`${roboto.className} mt-4 mb-4 text-white/90 text-md max-w-md line-clamp-2 text-center mx-auto`}>
             To be the trusted leader in vehicle integrations, known for innovation,
             craftsmanship, and customer care.
           </p>
         </div>
 
-        {/* floating card centered near bottom (mobile) */}
-        <div className="absolute left-1/2 bottom-28 transform -translate-x-1/2 z-30">
-          <div className="w-[260px] bg-[#EDE1D1] shadow-lg p-3 flex items-center gap-3">
-            <div className="w-24 h-10 overflow-hidden flex-shrink-0">
-              <Image src="/thumb1.png" alt="thumb" width={80} height={60} className="object-cover" />
-            </div>
-
-            <div className="flex-2">
-              <p className="text-xs text-[#BA312BCC] mt-1">5k+ Customers enjoy our services</p>
-            </div>
-
-            <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold">
-              +
-            </div>
-          </div>
+        {/* Mobile Floating Card */}
+        <div className="absolute left-1/2 bottom-20 transform -translate-x-1/2 z-30">
+          <FloatingCard />
         </div>
       </div>
 
-      {/* ===== DESKTOP LAYOUT (unchanged) =====
-      */}
+      {/* ===== DESKTOP LAYOUT ===== */}
       <div className="relative z-20 max-w-7xl mx-auto px-6 h-full hidden md:flex items-center">
         <div className="w-full">
           <div className="grid grid-cols-1 md:grid-cols-12 items-start gap-6">
-            {/* Left column: big headline + CTA */}
             <div className="md:col-span-7 md:ml-[-70px] lg:col-span-6">
               <h1 className="text-white font-extrabold leading-tight text-4xl whitespace-nowrap mb-4 sm:text-5xl md:text-6xl max-w-xl drop-shadow-md">
                 <span className="block">Custom car audio,</span>
@@ -180,11 +115,9 @@ const Hero = ({ isAdminPage = false }) => {
                 <span className="block text-red-600 mt-2">built with precision</span>
               </h1>
 
-              
-
               <div className="mt-8">
                 <Link
-                  href="/#contact"
+                  href="/#cta"
                   className="inline-block rounded-full bg-red-600 text-white px-6 py-3 font-medium shadow hover:bg-red-800 transition"
                 >
                   Contact Us
@@ -192,9 +125,8 @@ const Hero = ({ isAdminPage = false }) => {
               </div>
             </div>
 
-            {/* Right column: floating card*/}
             <div className="md:col-span-5 mr-16 lg:col-span-6 flex justify-end items-start">
-              <div className="mb-6  mt-20 md:mb-10 md:mt-20 relative">
+              <div className="mb-6 mt-20 md:mb-10 md:mt-20 relative">
                 <div className="hidden md:block mb-4 md:mb-6 w-[18rem] md:w-64 lg:w-72">
                   <p className={`${roboto.className} mt-4 whitespace-nowrap text-white/90 max-w-xs leading-snug`}>
                     To be the trusted leader in vehicle integrations, known for <br /> innovation,
@@ -202,30 +134,15 @@ const Hero = ({ isAdminPage = false }) => {
                   </p>
                 </div>
 
-                {/* floating card */}
-                <div className="w-64 md:w-72 bg-[#EDE1D1] rounded-xl shadow-lg p-3 flex items-center gap-3">
-                  <div className="w-16 h-12 rounded-md overflow-hidden flex-shrink-0">
-                    {/* small photo */}
-                    <Image src="/thumb1.png" alt="thumb" width={64} height={48} className="object-cover" />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="text-sm text-slate-800 font-medium">5k+ Customers enjoy</p>
-                    <p className="text-xs text-slate-600 mt-1">our services</p>
-                  </div>
-
-                  <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold">+</div>
-                </div>
-
-                
+                <FloatingCard />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-
       <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-black/70 to-transparent z-20 pointer-events-none" />
+      <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
     </section>
   );
 };
